@@ -138,7 +138,7 @@ function ProductsAdmin() {
   const { data: products = [] } = useQuery(productsQuery);
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [filter, setFilter] = useState("");
-  const list = products.filter((p) => !filter || p.name.includes(filter) || p.sku?.toLowerCase().includes(filter.toLowerCase()));
+  const list = products.filter((p) => !filter || p.name.includes(filter) || p.catalog_number?.toLowerCase().includes(filter.toLowerCase()));
 
   const remove = async (p: Product) => {
     if (!confirm(`למחוק את "${p.name}"?`)) return;
@@ -193,7 +193,7 @@ function ProductDialog({ cats, initial, onClose }: { cats: Category[]; initial: 
     if (!p.name?.trim() || !p.category_id) { toast.error("יש למלא שם וקטגוריה"); return; }
     setBusy(true);
     const row = {
-      name: p.name.trim(), category_id: p.category_id, sku: p.sku || null, description: p.description || null,
+      name: p.name.trim(), category_id: p.category_id, catalog_number: p.catalog_number || null, description: p.description || null,
       image_url: p.image_url || null, unit: p.unit || "יח׳", active: p.active ?? true,
     };
     const { error } = p.id
@@ -221,7 +221,7 @@ function ProductDialog({ cats, initial, onClose }: { cats: Category[]; initial: 
           <Input placeholder="שם המוצר" value={p.name ?? ""} onChange={(e) => setP({ ...p, name: e.target.value })} />
           <CategorySelect cats={cats} value={p.category_id ?? ""} onChange={(v) => setP({ ...p, category_id: v })} />
           <div className="flex gap-2">
-            <Input placeholder="מק״ט" dir="ltr" value={p.sku ?? ""} onChange={(e) => setP({ ...p, sku: e.target.value })} />
+            <Input placeholder="מספר קטלוג" dir="ltr" value={p.catalog_number ?? ""} onChange={(e) => setP({ ...p, catalog_number: e.target.value })} />
             <Input placeholder="יחידה" className="w-24" value={p.unit ?? ""} onChange={(e) => setP({ ...p, unit: e.target.value })} />
           </div>
           <Textarea placeholder="תיאור" value={p.description ?? ""} onChange={(e) => setP({ ...p, description: e.target.value })} />
