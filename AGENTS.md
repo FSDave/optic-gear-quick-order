@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Catalog uses one `categories` table with `parent_id` for subcategories; products link to any category node. Why: simple two-level tree editable by admins.
+- Admin = row in `user_roles` (first signup auto-granted via trigger); RLS enforces writes. Why: avoid privilege escalation.
+- Product images live in a private bucket; a long-lived signed URL is stored on the product. Why: workspace blocks public buckets.
