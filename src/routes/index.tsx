@@ -28,7 +28,7 @@ function Index() {
   const top = cats.filter((c) => !c.parent_id);
   const term = q.trim().toLowerCase();
   const results = term
-    ? products.filter((p) => p.active && (p.name.toLowerCase().includes(term) || p.sku?.toLowerCase().includes(term)))
+    ? products.filter((p) => p.active && (p.name.toLowerCase().includes(term) || p.catalog_number?.toLowerCase().includes(term)))
     : [];
 
   return (
@@ -39,7 +39,7 @@ function Index() {
       </div>
       <div className="relative">
         <Search className="absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי שם או מק״ט" className="h-11 bg-card pr-9" />
+        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="חיפוש לפי שם או מספר קטלוג" className="h-11 bg-card pr-9" />
       </div>
       {term ? (
         <div className="space-y-2">

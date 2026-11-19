@@ -26,7 +26,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLines((ls) => {
       const ex = ls.find((l) => l.id === p.id);
       if (ex) return ls.map((l) => (l.id === p.id ? { ...l, qty: l.qty + 1 } : l));
-      return [...ls, { id: p.id, name: p.name, sku: p.sku, unit: p.unit, qty: 1 }];
+      return [...ls, { id: p.id, name: p.name, catalog_number: p.catalog_number, unit: p.unit, qty: 1 }];
     });
   return (
     <CartContext.Provider

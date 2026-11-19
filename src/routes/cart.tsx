@@ -51,7 +51,7 @@ function CartPage() {
           <div key={l.id} className="flex items-center justify-between gap-3 p-3">
             <div className="min-w-0">
               <p className="font-semibold">{l.name}</p>
-              {l.sku && <p className="text-xs text-muted-foreground" dir="ltr">{l.sku}</p>}
+              {l.catalog_number && <p className="text-xs text-muted-foreground">מס׳ קטלוג: <span dir="ltr">{l.catalog_number}</span></p>}
             </div>
             <div className="flex items-center gap-2">
               <Button size="icon" variant="outline" className="size-8" onClick={() => setQty(l.id, l.qty - 1)} aria-label="הפחת"><Minus /></Button>

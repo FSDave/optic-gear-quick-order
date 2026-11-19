@@ -18,7 +18,7 @@ export function ProductCard({ p }: { p: Product }) {
       <div className="flex min-w-0 flex-1 flex-col justify-between">
         <div>
           <p className="font-semibold leading-tight">{p.name}</p>
-          {p.sku && <p className="text-xs text-muted-foreground" dir="ltr">{p.sku}</p>}
+          {p.catalog_number && <p className="text-xs text-muted-foreground">מס׳ קטלוג: <span dir="ltr">{p.catalog_number}</span></p>}
           {p.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{p.description}</p>}
         </div>
         <div className="mt-2 flex justify-end">

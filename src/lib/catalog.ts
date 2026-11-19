@@ -5,7 +5,7 @@ export type Category = {
   id: string; name: string; parent_id: string | null; icon: string | null; sort_order: number;
 };
 export type Product = {
-  id: string; category_id: string; name: string; sku: string | null; description: string | null;
+  id: string; category_id: string; name: string; catalog_number: string | null; description: string | null;
   image_url: string | null; unit: string; active: boolean;
 };
 

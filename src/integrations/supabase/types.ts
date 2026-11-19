@@ -52,6 +52,7 @@ export type Database = {
       products: {
         Row: {
           active: boolean
+          catalog_number: string | null
           category_id: string
           created_at: string
           description: string | null
@@ -63,6 +64,7 @@ export type Database = {
         }
         Insert: {
           active?: boolean
+          catalog_number?: string | null
           category_id: string
           created_at?: string
           description?: string | null
@@ -74,6 +76,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          catalog_number?: string | null
           category_id?: string
           created_at?: string
           description?: string | null
