@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { LogOut, Pencil, Plus, Trash2, Package, ImagePlus } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { adminLogin } from "@/lib/admin-login.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -60,32 +61,29 @@ function AdminPage() {
 }
 
 function LoginForm() {
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBusy(true);
-    if (mode === "in") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) toast.error("פרטי התחברות שגויים");
-    } else {
-      const { error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${window.location.origin}/admin` } });
-      if (error) toast.error(error.message);
-      else toast.success("נשלח אליך מייל לאישור החשבון");
+    try {
+      const res = await adminLogin({ data: { username, password } });
+      if (!res.ok) { toast.error("שם משתמש או סיסמה שגויים"); return; }
+      const { error } = await supabase.auth.setSession({ access_token: res.access_token, refresh_token: res.refresh_token });
+      if (error) toast.error("ההתחברות נכשלה");
+    } catch {
+      toast.error("ההתחברות נכשלה");
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   };
   return (
     <form onSubmit={submit} className="mx-auto mt-8 max-w-sm space-y-3 rounded-xl border bg-card p-6">
-      <h1 className="text-2xl">{mode === "in" ? "כניסת מנהל" : "הרשמת מנהל"}</h1>
-      <Input type="email" dir="ltr" required placeholder="email@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
-      <Input type="password" dir="ltr" required minLength={6} placeholder="סיסמה" value={password} onChange={(e) => setPassword(e.target.value)} />
-      <Button className="w-full" disabled={busy}>{mode === "in" ? "כניסה" : "הרשמה"}</Button>
-      <button type="button" className="w-full text-sm text-muted-foreground underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-        {mode === "in" ? "אין חשבון? הרשמה (החשבון הראשון הופך למנהל)" : "יש לי חשבון — כניסה"}
-      </button>
+      <h1 className="text-2xl">כניסת מנהל</h1>
+      <Input dir="ltr" required placeholder="שם משתמש" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
+      <Input type="password" dir="ltr" required placeholder="סיסמה" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      <Button className="w-full" disabled={busy}>כניסה</Button>
     </form>
   );
 }

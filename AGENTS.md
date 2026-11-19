@@ -30,5 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Catalog uses one `categories` table with `parent_id` for subcategories; products link to any category node. Why: simple two-level tree editable by admins.
-- Admin = row in `user_roles` (first signup auto-granted via trigger); RLS enforces writes. Why: avoid privilege escalation.
+- Admin login checks ADMIN_USERNAME/ADMIN_PASSWORD env vars in a server fn, which then mints a session for an internal admin account (random password, role in `user_roles`); RLS enforces writes. Why: simple shared credentials while keeping DB-level permissions.
 - Product images live in a private bucket; a long-lived signed URL is stored on the product. Why: workspace blocks public buckets.
