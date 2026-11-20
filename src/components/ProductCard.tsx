@@ -1,5 +1,6 @@
 import { Minus, Plus, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { QtyInput } from "@/components/QtyInput";
 import { useCart } from "@/lib/cart";
 import type { Product } from "@/lib/catalog";
 
@@ -27,7 +28,7 @@ export function ProductCard({ p }: { p: Product }) {
           ) : (
             <div className="flex items-center gap-2">
               <Button size="icon" variant="outline" className="size-8" onClick={() => setQty(p.id, q - 1)} aria-label="הפחת"><Minus /></Button>
-              <span className="w-8 text-center font-bold">{q}</span>
+              <QtyInput value={q} onChange={(n) => setQty(p.id, n)} />
               <Button size="icon" className="size-8" onClick={() => setQty(p.id, q + 1)} aria-label="הוסף"><Plus /></Button>
             </div>
           )}

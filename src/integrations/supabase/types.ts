@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_credentials: {
+        Row: {
+          id: number
+          password_hash: string
+          salt: string
+          updated_at: string
+        }
+        Insert: {
+          id?: number
+          password_hash: string
+          salt: string
+          updated_at?: string
+        }
+        Update: {
+          id?: number
+          password_hash?: string
+          salt?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      app_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string

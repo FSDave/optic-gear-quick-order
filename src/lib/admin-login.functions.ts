@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { checkAdminPassword, hashPassword } from "./password";
 
 const ADMIN_EMAIL = "admin@warehouse.local";
 
@@ -12,8 +14,7 @@ export const adminLogin = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ username: z.string().max(100), password: z.string().max(200) }).parse(d))
   .handler(async ({ data }) => {
     const u = process.env["ADMIN_USERNAME"];
-    const p = process.env["ADMIN_PASSWORD"];
-    if (!u || !p || data.username !== u || data.password !== p) return { ok: false as const };
+    if (!u || data.username !== u || !(await checkAdminPassword(data.password))) return { ok: false as const };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: list } = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
@@ -47,4 +48,19 @@ export const adminLogin = createServerFn({ method: "POST" })
     const { data: v, error: vErr } = await anon.auth.verifyOtp({ type: "magiclink", token_hash: link.properties.hashed_token });
     if (vErr || !v.session) throw new Error(vErr?.message ?? "verify failed");
     return { ok: true as const, access_token: v.session.access_token, refresh_token: v.session.refresh_token };
+  });
+
+export const changeAdminPassword = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ current: z.string().max(200), next: z.string().min(6).max(200) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { data: role } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).eq("role", "admin");
+    if (!role?.length) return { ok: false as const, error: "forbidden" };
+    if (!(await checkAdminPassword(data.current))) return { ok: false as const, error: "wrong" };
+    const salt = crypto.randomUUID();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("admin_credentials")
+      .upsert({ id: 1, salt, password_hash: await hashPassword(data.next, salt), updated_at: new Date().toISOString() });
+    if (error) throw new Error(error.message);
+    return { ok: true as const };
   });

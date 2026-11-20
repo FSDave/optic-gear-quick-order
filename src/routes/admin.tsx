@@ -5,7 +5,8 @@ import { toast } from "sonner";
 import { LogOut, Pencil, Plus, Trash2, Package, ImagePlus } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { adminLogin } from "@/lib/admin-login.functions";
+import { adminLogin, changeAdminPassword } from "@/lib/admin-login.functions";
+import { DEFAULT_FORMAT, PLACEHOLDERS_HELP, buildOrderMessage, messageFormatQuery } from "@/lib/whatsapp";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -102,9 +103,11 @@ function AdminPanel({ email }: { email: string }) {
         <TabsList className="w-full">
           <TabsTrigger value="products" className="flex-1">מוצרים</TabsTrigger>
           <TabsTrigger value="categories" className="flex-1">קטגוריות</TabsTrigger>
+          <TabsTrigger value="settings" className="flex-1">הגדרות</TabsTrigger>
         </TabsList>
         <TabsContent value="products"><ProductsAdmin /></TabsContent>
         <TabsContent value="categories"><CategoriesAdmin /></TabsContent>
+        <TabsContent value="settings"><div className="space-y-4 pt-2"><MessageFormatAdmin /><PasswordAdmin /></div></TabsContent>
       </Tabs>
     </div>
   );
@@ -305,5 +308,74 @@ function CategoriesAdmin() {
         </Dialog>
       )}
     </div>
+  );
+}
+
+function MessageFormatAdmin() {
+  const qc = useQueryClient();
+  const { data } = useQuery(messageFormatQuery);
+  const [f, setF] = useState(DEFAULT_FORMAT);
+  useEffect(() => { if (data) setF(data); }, [data]);
+  const preview = buildOrderMessage(
+    [{ id: "1", name: "ראוטר", catalog_number: "R-100", unit: "יח׳", qty: 2 }, { id: "2", name: "מחבר SC", catalog_number: null, unit: "יח׳", qty: 10 }],
+    "דוד", "להביא עד מחר", f);
+  const save = async () => {
+    const { error } = await supabase.from("app_settings").upsert([
+      { key: "msg_template", value: f.template }, { key: "msg_line", value: f.line },
+    ]);
+    if (error) { toast.error(error.message); return; }
+    toast.success("נשמר");
+    qc.invalidateQueries({ queryKey: ["settings"] });
+  };
+  return (
+    <div className="space-y-3 rounded-xl border bg-card p-4">
+      <h2 className="text-lg font-semibold">נוסח הודעת הוואטסאפ</h2>
+      <label className="block space-y-1 text-sm">
+        <span>תבנית ההודעה</span>
+        <Textarea rows={8} value={f.template} onChange={(e) => setF({ ...f, template: e.target.value })} />
+        <span className="block text-xs text-muted-foreground">{PLACEHOLDERS_HELP.template}</span>
+      </label>
+      <label className="block space-y-1 text-sm">
+        <span>שורת פריט</span>
+        <Input value={f.line} onChange={(e) => setF({ ...f, line: e.target.value })} />
+        <span className="block text-xs text-muted-foreground">{PLACEHOLDERS_HELP.line}</span>
+      </label>
+      <div>
+        <p className="text-sm">תצוגה מקדימה:</p>
+        <pre className="mt-1 whitespace-pre-wrap rounded-md bg-muted p-3 font-sans text-sm">{preview}</pre>
+      </div>
+      <div className="flex gap-2">
+        <Button onClick={save}>שמירה</Button>
+        <Button variant="outline" onClick={() => setF(DEFAULT_FORMAT)}>חזרה לברירת מחדל</Button>
+      </div>
+    </div>
+  );
+}
+
+function PasswordAdmin() {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm2, setConfirm2] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (next.length < 6) { toast.error("הסיסמה החדשה חייבת להכיל לפחות 6 תווים"); return; }
+    if (next !== confirm2) { toast.error("הסיסמאות אינן תואמות"); return; }
+    setBusy(true);
+    try {
+      const res = await changeAdminPassword({ data: { current, next } });
+      if (!res.ok) { toast.error(res.error === "wrong" ? "הסיסמה הנוכחית שגויה" : "אין הרשאה"); return; }
+      toast.success("הסיסמה עודכנה");
+      setCurrent(""); setNext(""); setConfirm2("");
+    } catch { toast.error("שגיאה בעדכון הסיסמה"); } finally { setBusy(false); }
+  };
+  return (
+    <form onSubmit={submit} className="space-y-3 rounded-xl border bg-card p-4">
+      <h2 className="text-lg font-semibold">שינוי סיסמת מנהל</h2>
+      <Input type="password" dir="ltr" required placeholder="סיסמה נוכחית" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
+      <Input type="password" dir="ltr" required placeholder="סיסמה חדשה" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} />
+      <Input type="password" dir="ltr" required placeholder="אימות סיסמה חדשה" autoComplete="new-password" value={confirm2} onChange={(e) => setConfirm2(e.target.value)} />
+      <Button disabled={busy}>עדכון סיסמה</Button>
+    </form>
   );
 }

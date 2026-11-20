@@ -15,6 +15,13 @@
       "when": 1795066523569,
       "tag": "0001_add_product_catalog_number",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795165101815,
+      "tag": "0002_settings_and_admin_password",
+      "breakpoints": true
     }
   ]
 }

@@ -2,10 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Minus, Plus, Trash2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { QtyInput } from "@/components/QtyInput";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useCart } from "@/lib/cart";
-import { buildOrderMessage, whatsappShareUrl } from "@/lib/whatsapp";
+import { buildOrderMessage, whatsappShareUrl, messageFormatQuery } from "@/lib/whatsapp";
+import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({
@@ -25,11 +27,12 @@ function CartPage() {
   const { lines, setQty, clear } = useCart();
   const [installer, setInstaller] = useState("");
   const [notes, setNotes] = useState("");
+  const { data: format } = useQuery(messageFormatQuery);
   useEffect(() => { setInstaller(localStorage.getItem("installer-name") ?? ""); }, []);
 
   const send = () => {
     localStorage.setItem("installer-name", installer);
-    window.open(whatsappShareUrl(buildOrderMessage(lines, installer, notes)), "_blank");
+    window.open(whatsappShareUrl(buildOrderMessage(lines, installer, notes, format)), "_blank");
   };
 
   if (lines.length === 0)
@@ -55,7 +58,7 @@ function CartPage() {
             </div>
             <div className="flex items-center gap-2">
               <Button size="icon" variant="outline" className="size-8" onClick={() => setQty(l.id, l.qty - 1)} aria-label="הפחת"><Minus /></Button>
-              <span className="w-8 text-center font-bold">{l.qty}</span>
+              <QtyInput value={l.qty} onChange={(n) => setQty(l.id, n)} />
               <Button size="icon" variant="outline" className="size-8" onClick={() => setQty(l.id, l.qty + 1)} aria-label="הוסף"><Plus /></Button>
             </div>
           </div>

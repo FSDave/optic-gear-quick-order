@@ -11,3 +11,14 @@ describe("whatsapp order", () => {
     expect(whatsappShareUrl("hi")).toBe("https://wa.me/?text=hi");
   });
 });
+
+describe("custom message format", () => {
+  const line = { id: "1", name: "ראוטר", catalog_number: null, unit: "יח׳", qty: 2 };
+  it("uses the admin's template and line format", () => {
+    const msg = buildOrderMessage([line], "דוד", "", { template: "הזמנה של {installer}\n{items}", line: "{qty} x {name}" });
+    expect(msg).toBe("הזמנה של דוד\n2 x ראוטר");
+  });
+  it("drops the notes line when notes are empty", () => {
+    expect(buildOrderMessage([line], "", "")).not.toContain("הערות");
+  });
+});
