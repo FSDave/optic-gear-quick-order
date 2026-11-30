@@ -1,6 +1,6 @@
 # Optic Gear Quick Order
 
-I am a fiber optics installer I need to get my products from a warehouse build me a app to easily pick through categories and subcategories of products for routers modems TV boxes fiber optic cables connectors and stuff like that add an admin login to manage the products categories and subcategories allow adding pictures to each product and make the whole website in Hebrew on checkouts generate a WhatsApp message to Auto send to a contact through WhatsApp
+A platform to quickly order fiber optic installation equipment from the warehouse
 
 This project was built with [Lovable](https://lovable.dev).
 
